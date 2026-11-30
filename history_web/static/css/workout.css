@@ -69,13 +69,16 @@ section.section .exercise-head h3 {
 .set {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin: 6px 0;
 }
 
+/* узкие отступы: в строке myo-подхода на 360px иначе обрезается вес */
 .set input {
   width: 4.5em;
   min-width: 0;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 /* поле добора уже: с ним строка myo-подхода должна влезть на телефон */
