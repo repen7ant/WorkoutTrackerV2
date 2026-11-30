@@ -132,6 +132,15 @@ def test_positions_follow_exercise_order():
         ("82,5,5x5", None),
         ("BWx45" + CYR_S, SetEntry(None, seconds=45)),
         ("20" + CYR_X + "45" + CYR_S.upper(), SetEntry(Decimal("20.00"), seconds=45)),
+        ("100x8~2", SetEntry(Decimal("100.00"), 8, None, 2)),
+        ("bwx8~2", SetEntry(None, 8, None, 2)),
+        ("100" + CYR_X + "8~2", SetEntry(Decimal("100.00"), 8, None, 2)),
+        ("100x8 ~ 2", SetEntry(Decimal("100.00"), 8, None, 2)),
+        ("100x8~", None),
+        ("100x8~0", None),
+        ("100x8~2~1", None),
+        ("BWx1:30~2", None),
+        ("20x45s~2", None),
     ],
 )
 def test_parse_set(text, expected):
@@ -284,6 +293,7 @@ def test_drafts_started_before_notes_still_load():
         ("bwx10", False),
         ("20x45s", False),
         ("BWx45" + CYR_S, False),
+        ("100x8~2", False),
         ("", False),
         (None, False),
     ],

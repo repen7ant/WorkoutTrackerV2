@@ -198,6 +198,7 @@ def _days(count: int) -> str:
             4,
             '"Dips" has 1 week, the program has 2',
         ),
+        ("# PROGRAM\n== Push ==\nBench: 100x8~2", 3, 'can\'t parse set "100x8~2"'),
         (
             "# PROGRAM\n== Push ==\nBench: 100x5 / 100x5\n== Pull ==\nRow: 1x1 / - / -",
             5,

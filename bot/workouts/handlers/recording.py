@@ -401,7 +401,8 @@ async def enter_set(message: Message, state: FSMContext) -> None:
         entry = parse_set(message.text)
         if entry is None:
             await message.answer(
-                "Invalid set. Use <code>100x5</code>, <code>BWx10</code>"
+                "Invalid set. Use <code>100x5</code>, <code>BWx10</code>,"
+                " myo <code>100x8~2</code>"
                 " or time <code>BWx1:30</code> / <code>BWx90s</code>"
                 f" (weight up to {MAX_WEIGHT}):",
                 parse_mode="HTML",

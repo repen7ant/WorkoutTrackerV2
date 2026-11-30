@@ -1,4 +1,4 @@
-"""Разбор подхода из текста: '100x5', 'BWx10', 'BWx1:30', '20x45s'."""
+"""Разбор подхода из текста: '100x5', 'BWx10', 'BWx1:30', '20x45s', '100x8~2'."""
 
 import re
 from decimal import Decimal, InvalidOperation
@@ -34,8 +34,8 @@ def _parse_seconds(text: str) -> int | None:
 
 
 def parse_set(text: str | None) -> SetEntry | None:
-    """Разбирает '100x5', 'BWx10' или время: 'BWx1:30', '20x45s'.
-    Допустимость значений решает SetEntry."""
+    """Разбирает '100x5', 'BWx10', время: 'BWx1:30', '20x45s', или добор после
+    паузы: '100x8~2'. Допустимость значений решает SetEntry."""
     # в состоянии ввода подходов может прилететь стикер или фото — там text is None
     if not text:
         return None
@@ -45,6 +45,9 @@ def parse_set(text: str | None) -> SetEntry | None:
     weight_str, amount_str = parts
     try:
         weight = None if weight_str == "BW" else Decimal(weight_str)
+        if "~" in amount_str:
+            reps_str, myo_str = amount_str.split("~", 1)
+            return SetEntry.create(weight, reps=int(reps_str), myo_reps=int(myo_str))
         seconds = _parse_seconds(amount_str)
         if seconds is not None:
             return SetEntry.create(weight, seconds=seconds)

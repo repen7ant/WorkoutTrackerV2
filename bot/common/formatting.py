@@ -26,8 +26,10 @@ def format_weight_compact(weight: Decimal | None) -> str:
 
 
 def format_amount(entry: SetEntry) -> str:
-    """Повторения или время подхода (мин:сек)."""
+    """Повторения ('8', с добором — '8~2') или время подхода (мин:сек)."""
     if entry.seconds is None:
+        if entry.myo_reps is not None:
+            return f"{entry.reps}~{entry.myo_reps}"
         return str(entry.reps)
     minutes, secs = divmod(entry.seconds, 60)
     return f"{minutes}:{secs:02d}"

@@ -7,6 +7,7 @@ from bot.catalog.formatters import format_exercise_list
 from bot.catalog.models import Exercise, Muscle
 from bot.common.formatting import (
     format_duration,
+    format_set_compact,
     format_set_lines,
     format_workout_time,
 )
@@ -36,6 +37,12 @@ def test_timed_sets_shown_as_minutes_and_seconds():
         SetEntry.create(Decimal("20"), seconds=5),
     ]
     assert format_set_lines(sets) == ["  1. BW x 1:30", "  2. 20.00kg x 0:05"]
+
+
+def test_myo_reps_shown_after_reps():
+    sets = [SetEntry.create(Decimal("100"), 8, myo_reps=2), SetEntry.create(None, 10)]
+    assert format_set_lines(sets) == ["  1. 100.00kg x 8~2", "  2. BW x 10"]
+    assert [format_set_compact(s) for s in sets] == ["100x8~2", "BWx10"]
 
 
 def test_export_shows_timed_sets():
