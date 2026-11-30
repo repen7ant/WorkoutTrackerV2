@@ -94,10 +94,12 @@ def _day_choice_view(
     week, position = following
     names = {day.position: day.name for day in program.days}
     days = [(pos, names[pos]) for _, pos in week_sessions(program, week)]
-    text = (
-        f"Week {week} of {program.weeks} · Next up: <b>{escape(names[position])}</b>."
-        " Start it or pick another day:"
-    )
+    marks = [
+        f"{'✗' if skipped else '✓'} {escape(names[pos])}"
+        for (w, pos), skipped in sorted(program.done.items())
+        if w == week
+    ]
+    text = " · ".join([f"Week {week} of {program.weeks}", *marks])
     if week == program.weeks and program.weeks > 1:
         text = f"{LAST_WEEK}\n\n{text}"
     return text, day_choice_kb(program.id, week, days, position)

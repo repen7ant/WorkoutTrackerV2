@@ -32,7 +32,7 @@ class WkPlanEx(CallbackData, prefix="wk_plan_ex"):
 def day_choice_kb(
     program_id: int, week: int, days: list[tuple[int, str]], next_position: int
 ) -> InlineKeyboardMarkup:
-    """Дни недели week: следующий — первой кнопкой, остальные — по два в ряд."""
+    """Дни недели week по одному в строке, следующий — первым."""
     positions = [pos for pos, _ in days]
     if next_position not in positions:
         next_position = positions[0]
@@ -52,7 +52,7 @@ def day_choice_kb(
         callback_data=WkSkip(program_id=program_id, week=week, position=next_position),
     )
     builder.button(text="Free workout", callback_data="wk_free")
-    builder.adjust(1, *[2] * (len(others) // 2), *[1] * (len(others) % 2), 2)
+    builder.adjust(*[1] * len(days), 2)
     return builder.as_markup()
 
 

@@ -79,10 +79,8 @@ def test_day_choice_kb_order():
     days = [(d.position, d.name) for d in PROGRAM.days]
     assert rows(day_choice_kb(7, 1, days, next_position=2)) == [
         [("▶ Start Pull", WkDay(program_id=7, week=1, position=2).pack())],
-        [
-            ("Push", WkDay(program_id=7, week=1, position=1).pack()),
-            ("Legs", WkDay(program_id=7, week=1, position=3).pack()),
-        ],
+        [("Push", WkDay(program_id=7, week=1, position=1).pack())],
+        [("Legs", WkDay(program_id=7, week=1, position=3).pack())],
         [
             ("Skip Pull", WkSkip(program_id=7, week=1, position=2).pack()),
             ("Free workout", "wk_free"),
@@ -236,7 +234,7 @@ def _offer(monkeypatch, program):
 
 def test_workout_offers_next_session_of_week(monkeypatch):
     text, kb = _offer(monkeypatch, _program({(1, 1): False}))
-    assert text == "Week 1 of 2 · Next up: <b>Pull</b>. Start it or pick another day:"
+    assert text == "Week 1 of 2 · ✓ Push"
     assert rows(kb)[:2] == [
         [("▶ Start Pull", WkDay(program_id=7, week=1, position=2).pack())],
         [("Legs", WkDay(program_id=7, week=1, position=3).pack())],
@@ -246,11 +244,25 @@ def test_workout_offers_next_session_of_week(monkeypatch):
 def test_workout_offers_only_days_of_current_week(monkeypatch):
     done = {(1, 1): False, (1, 2): True, (1, 3): False, (2, 2): False}
     text, kb = _offer(monkeypatch, _program(done))
-    assert "Week 2 of 2 · Next up: <b>Push</b>." in text
+    assert text == f"{LAST_WEEK}\n\nWeek 2 of 2 · ✓ Pull"
     assert rows(kb)[:2] == [
         [("▶ Start Push", WkDay(program_id=7, week=2, position=1).pack())],
         [("Legs", WkDay(program_id=7, week=2, position=3).pack())],
     ]
+
+
+def test_week_line_marks_skipped_days_in_program_order(monkeypatch):
+    text, _ = _offer(monkeypatch, _program({(1, 2): False, (1, 1): True}))
+    assert text == "Week 1 of 2 · ✗ Push · ✓ Pull"
+
+
+def test_week_line_escapes_day_names(monkeypatch):
+    day = StoredDay(1, "A&B", PROGRAM.days[0].exercises)
+    program = StoredProgram(
+        id=7, weeks=2, days=[day, PROGRAM.days[1]], done={(1, 1): False}
+    )
+    text, _ = _offer(monkeypatch, program)
+    assert text == "Week 1 of 2 · ✓ A&amp;B"
 
 
 def test_workout_without_program_starts_free(monkeypatch):
@@ -575,7 +587,7 @@ def test_skip_marks_session_and_redraws(monkeypatch):
     calls, call = _skip(monkeypatch, _program(), 1, 1)
     assert calls == [(42, 7, 1, 1, True)]
     text, kb = call.message.sent[-1]
-    assert text.startswith("Week 1 of 2 · Next up: <b>Pull</b>.")
+    assert text == "Week 1 of 2 · ✗ Push"
     assert rows(kb)[0] == [
         ("▶ Start Pull", WkDay(program_id=7, week=1, position=2).pack())
     ]
@@ -596,7 +608,7 @@ def test_skip_of_last_session_finishes_program(monkeypatch):
 def test_last_week_line(monkeypatch):
     done = {(1, 1): False, (1, 2): False, (1, 3): False}
     text, _ = _offer(monkeypatch, _program(done))
-    assert text.startswith(f"{LAST_WEEK}\n\nWeek 2 of 2 · Next up: <b>Push</b>.")
+    assert text == f"{LAST_WEEK}\n\nWeek 2 of 2"
 
 
 def test_first_week_has_no_last_week_line(monkeypatch):
