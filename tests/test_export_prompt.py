@@ -105,6 +105,21 @@ def test_day_of_deleted_program_is_still_explained():
     assert "## CURRENT PROGRAM" not in prompt
 
 
+MYO_LINE = "- `~` marks reps added after a short pause, e.g. `100x8~2`: 8 reps,"
+
+
+def test_myo_set_in_log_and_explained():
+    workout = _workout()
+    workout["exercises"][0]["sets"] = [SetEntry.create(Decimal("60"), 8, myo_reps=2)]
+    lines = _prompt(workouts=[workout]).splitlines()
+    assert "  Row: 60x8~2" in lines
+    assert MYO_LINE in lines
+
+
+def test_no_myo_explanation_without_myo_sets():
+    assert MYO_LINE not in _prompt().splitlines()
+
+
 def test_prompt_lists_rest_of_catalog():
     prompt = _prompt(
         available={"row": ["Back"], "Squat": ["Glutes", "Quads"], "Plank": []}

@@ -105,6 +105,12 @@ def build_ai_prompt(
     )
     # день плана бывает и без текущей программы: её могли удалить
     has_days = any(workout.get("program_day") for workout in workouts)
+    has_myo = any(
+        s.myo_reps is not None
+        for workout in workouts
+        for ex in workout["exercises"]
+        for s in ex["sets"]
+    )
 
     legend: dict[str, list[str]] = {}
     for workout in workouts:
@@ -143,6 +149,16 @@ def build_ai_prompt(
         "- A time in place of reps (`BWx1:30`, minutes:seconds) marks a timed set:",
         "  the load was held or carried that long. Leave timed sets out of tonnage",
         "  and compare them by time and weight.",
+    ]
+    if has_myo:
+        lines += [
+            "- `~` marks reps added after a short pause, e.g. `100x8~2`: 8 reps,",
+            "  a 5–10 second pause, then 2 more reps with the same weight. The athlete",
+            "  could not do all reps in a row: the weight is at their limit for that",
+            "  rep count. Count reps on both sides of `~` in tonnage; estimate 1RM",
+            "  from the reps before `~`. Do not use `~` in the program.",
+        ]
+    lines += [
         "- Exercises are listed in the order they were performed. The muscle groups",
         "  each one trains are listed in the EXERCISES section below.",
         "- Workouts are ordered oldest first, newest last.",
