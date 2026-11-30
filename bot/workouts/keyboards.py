@@ -1,3 +1,5 @@
+import math
+
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -85,6 +87,15 @@ class WkPlanSet(CallbackData, prefix="wk_plan_set"):
     idx: int  # плановый подход текущего упражнения
 
 
+def _even_rows(count: int) -> list[int]:
+    """Ряды поровну, не больше 3 кнопок в ряду: 4 → 2+2, 7 → 3+2+2."""
+    if not count:
+        return []
+    rows = math.ceil(count / 3)
+    size, extra = divmod(count, rows)
+    return [size + 1] * extra + [size] * (rows - extra)
+
+
 def set_entered_kb(
     has_notes: bool = False,
     plan: list[str] | None = None,
@@ -100,8 +111,7 @@ def set_entered_kb(
     if has_notes:
         builder.button(text="Remove note", callback_data="wk_remove_note")
     builder.button(text="Cancel exercise", callback_data="wk_cancel_exercise")
-    full, rest = divmod(len(plan), 3)
-    builder.adjust(*[3] * full, *([rest] if rest else []), 1)
+    builder.adjust(*_even_rows(len(plan)), 1)
     return builder.as_markup()
 
 

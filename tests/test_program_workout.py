@@ -373,12 +373,34 @@ def test_set_entered_kb_plan_buttons():
         [
             ("100x5", WkPlanSet(idx=0).pack()),
             ("✓ 100x5", WkPlanSet(idx=1).pack()),
-            ("80x8", WkPlanSet(idx=2).pack()),
         ],
-        [("BWx1:30", WkPlanSet(idx=3).pack())],
+        [
+            ("80x8", WkPlanSet(idx=2).pack()),
+            ("BWx1:30", WkPlanSet(idx=3).pack()),
+        ],
         [("Finish exercise", "wk_finish_exercise")],
         [("Cancel exercise", "wk_cancel_exercise")],
     ]
+
+
+@pytest.mark.parametrize(
+    ("count", "sizes"),
+    [
+        (1, [1]),
+        (2, [2]),
+        (3, [3]),
+        (4, [2, 2]),
+        (5, [3, 2]),
+        (6, [3, 3]),
+        (7, [3, 2, 2]),
+        (8, [3, 3, 2]),
+        (9, [3, 3, 3]),
+        (10, [3, 3, 2, 2]),
+    ],
+)
+def test_plan_buttons_in_even_rows(count, sizes):
+    kb = set_entered_kb(plan=["100x5"] * count)
+    assert [len(row) for row in kb.inline_keyboard] == [*sizes, 1, 1]
 
 
 def test_set_entered_kb_without_plan_unchanged():
