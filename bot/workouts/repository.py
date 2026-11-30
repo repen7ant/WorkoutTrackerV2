@@ -106,6 +106,7 @@ class WorkoutRepository:
                     workout_exercise_id=we.id,
                     reps=s.reps,
                     seconds=s.seconds,
+                    myo_reps=s.myo_reps,
                     weight=s.weight,
                 )
                 for s in entry.sets
@@ -253,6 +254,8 @@ class WorkoutRepository:
                 )
                 workouts[workout.id].exercises.append(entries[we.id])
             entries[we.id].sets.append(
-                SetEntry(weight=s.weight, reps=s.reps, seconds=s.seconds)
+                SetEntry(
+                    weight=s.weight, reps=s.reps, seconds=s.seconds, myo_reps=s.myo_reps
+                )
             )
         return list(workouts.values())

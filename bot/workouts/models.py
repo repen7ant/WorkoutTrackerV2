@@ -70,6 +70,9 @@ class Set(Base):
         CheckConstraint(
             "(reps IS NULL) <> (seconds IS NULL)", name="sets_reps_or_seconds_check"
         ),
+        CheckConstraint(
+            "myo_reps IS NULL OR reps IS NOT NULL", name="sets_myo_needs_reps_check"
+        ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     workout_exercise_id: Mapped[int] = mapped_column(
@@ -77,4 +80,6 @@ class Set(Base):
     )
     reps: Mapped[int | None] = mapped_column(SmallInteger)
     seconds: Mapped[int | None] = mapped_column(SmallInteger)
+    # добор после короткой паузы: 100x8~2 — reps 8, myo_reps 2
+    myo_reps: Mapped[int | None] = mapped_column(SmallInteger)
     weight: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))

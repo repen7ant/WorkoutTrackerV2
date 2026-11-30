@@ -33,6 +33,7 @@ class SetEntry:
     weight: Decimal | None  # None — с собственным весом
     reps: int | None = None
     seconds: int | None = None  # подход на время — вместо повторений
+    myo_reps: int | None = None  # добор после короткой паузы; reps — до неё
 
     @classmethod
     def create(
@@ -40,6 +41,7 @@ class SetEntry:
         weight: Decimal | None,
         reps: int | None = None,
         seconds: int | None = None,
+        myo_reps: int | None = None,
     ) -> "SetEntry":
         if (reps is None) == (seconds is None):
             raise InvalidWorkout("set must have either reps or seconds")
@@ -47,6 +49,11 @@ class SetEntry:
             raise InvalidWorkout(f"reps must be 1..{MAX_REPS}")
         if seconds is not None and not 0 < seconds <= MAX_SECONDS:
             raise InvalidWorkout(f"seconds must be 1..{MAX_SECONDS}")
+        if myo_reps is not None:
+            if reps is None:
+                raise InvalidWorkout("myo reps need reps")
+            if not 0 < myo_reps <= MAX_REPS:
+                raise InvalidWorkout(f"myo reps must be 1..{MAX_REPS}")
         if weight is not None:
             # NaN и Infinity парсятся молча, а сравнения с NaN всегда ложны —
             # поэтому конечность проверяем первой
@@ -62,7 +69,7 @@ class SetEntry:
                 raise InvalidWorkout(f"weight must be at most {MAX_WEIGHT}") from e
             if weight > MAX_WEIGHT:
                 raise InvalidWorkout(f"weight must be at most {MAX_WEIGHT}")
-        return cls(weight=weight, reps=reps, seconds=seconds)
+        return cls(weight=weight, reps=reps, seconds=seconds, myo_reps=myo_reps)
 
 
 def exercise_notes(text: str | None) -> str | None:

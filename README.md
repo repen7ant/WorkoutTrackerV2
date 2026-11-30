@@ -134,6 +134,7 @@
 - workout_exercise_id INT FK → workout_exercises.id
 - reps SMALLINT nullable -- количество повторений
 - seconds SMALLINT nullable -- время подхода (планка, farmer's walk); заполнено ровно одно из reps / seconds
+- myo_reps SMALLINT nullable -- повторы после паузы 5–10 с: 100x8~2 → reps 8, myo_reps 2; только вместе с reps
 - weight NUMERIC(5,2) nullable -- NULL = bodyweight
 
 ## programs -- программа тренировок, одна на пользователя
@@ -308,6 +309,8 @@ docker compose -f docker-compose.prod.yaml exec bot python -m bot.broadcast "Т�
    ```
 
    Откат к образу до программы тренировок — `ca76cb4f8c6d`: таблицы программ и колонки `workouts.program_day`, `workouts.program_week`, `users.ai_wishes` старому образу не мешают.
+
+   Откат к образу до myo-повторов — `e870a217200b`: колонка `sets.myo_reps` старому образу не мешает, но он покажет `100x8` без `~2`, а правка тренировки в его Mini App сотрёт myo у этой тренировки.
 
 2. Задеплоить старый образ. В образах до multi-stage нет `python` из venv в `PATH` — для них в `docker-compose.prod.yaml` вернуть команды через `uv run` (`uv run alembic upgrade head`, `uv run -m bot.data.seed`, `uv run -m history_web`).
 3. Когда новый образ выкатится снова, его `migrations` упадёт: колонки уже есть. Вернуть отметку и поднять сервисы:

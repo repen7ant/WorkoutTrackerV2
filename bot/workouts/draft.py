@@ -3,7 +3,7 @@
 
   exercises: [{"exercise_id": int, "exercise_name": str, "notes": str | None,
                "sets": [{"weight": Decimal | None, "reps": int | None,
-                         "seconds": int | None}]}]
+                         "seconds": int | None, "myo_reps": int | None}]}]
   started_at, finished_at: str — /workout и последнее Finish session, ISO в UTC
 
 Тренировка по дню программы — ещё:
@@ -18,8 +18,8 @@
           упражнения, которое вводят сейчас; current_sets[].plan_idx —
           плановый подход, отмеченный галочкой
 
-Ключи seconds, notes, started_at и finished_at появились позже: в черновиках,
-начатых раньше, их нет, и такие черновики должны сохраняться так же.
+Ключи seconds, myo_reps, notes, started_at и finished_at появились позже:
+в черновиках, начатых раньше, их нет, и такие черновики должны сохраняться так же.
 """
 
 from datetime import UTC, date, datetime, time, timedelta
@@ -43,12 +43,22 @@ def utc_now_iso() -> str:
 
 
 def set_to_fsm(entry: SetEntry) -> dict[str, Any]:
-    return {"weight": entry.weight, "reps": entry.reps, "seconds": entry.seconds}
+    return {
+        "weight": entry.weight,
+        "reps": entry.reps,
+        "seconds": entry.seconds,
+        "myo_reps": entry.myo_reps,
+    }
 
 
 def sets_from_fsm(sets: list[dict[str, Any]]) -> list[SetEntry]:
     return [
-        SetEntry(weight=s["weight"], reps=s["reps"], seconds=s.get("seconds"))
+        SetEntry(
+            weight=s["weight"],
+            reps=s["reps"],
+            seconds=s.get("seconds"),
+            myo_reps=s.get("myo_reps"),
+        )
         for s in sets
     ]
 
@@ -140,7 +150,9 @@ def build_record(user_id: int, data: dict[str, Any], utc_offset: int) -> Workout
         ExerciseEntry.create(
             ex["exercise_id"],
             [
-                SetEntry.create(s["weight"], s["reps"], s.get("seconds"))
+                SetEntry.create(
+                    s["weight"], s["reps"], s.get("seconds"), s.get("myo_reps")
+                )
                 for s in ex["sets"]
             ],
             ex.get("notes"),

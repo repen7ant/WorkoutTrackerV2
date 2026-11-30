@@ -72,6 +72,21 @@ def test_timed_set_out_of_bounds(seconds):
         SetEntry.create(None, seconds=seconds)
 
 
+def test_myo_set_keeps_myo_reps():
+    assert SetEntry.create(Decimal("100"), 8, myo_reps=2) == SetEntry(
+        Decimal("100.00"), 8, None, 2
+    )
+
+
+@pytest.mark.parametrize(
+    ("reps", "seconds", "myo_reps"),
+    [(None, 60, 2), (8, None, 0), (8, None, MAX_REPS + 1)],
+)
+def test_myo_reps_rejected(reps, seconds, myo_reps):
+    with pytest.raises(InvalidWorkout):
+        SetEntry.create(None, reps=reps, seconds=seconds, myo_reps=myo_reps)
+
+
 def test_exercise_needs_sets():
     with pytest.raises(InvalidWorkout):
         ExerciseEntry.create(1, [])
@@ -158,6 +173,13 @@ def test_drafts_started_before_timed_sets_still_load():
     sets = [{"weight": None, "reps": 10}]
     assert sets_from_fsm(sets) == [SetEntry(None, 10)]
     assert build_record(1, _draft(sets), 180).exercises[0].sets == (SetEntry(None, 10),)
+
+
+def test_myo_set_survives_fsm_draft():
+    entry = SetEntry.create(Decimal("100"), 8, myo_reps=2)
+    sets = fsm_json.loads(fsm_json.dumps([set_to_fsm(entry)]))
+    assert sets_from_fsm(sets) == [entry]
+    assert build_record(1, _draft(sets), 180).exercises[0].sets == (entry,)
 
 
 def test_deleted_entry_keeps_name():

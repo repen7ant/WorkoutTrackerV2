@@ -112,6 +112,7 @@ def test_seed_plan_marks_deleted():
         "weight": Decimal("100.00"),
         "reps": 5,
         "seconds": None,
+        "myo_reps": None,
     }
     assert plan_todo(data) == [(0, "Bench Press"), (2, "Bench Press")]
 
@@ -456,7 +457,13 @@ def test_plan_set_tap_checks_it(monkeypatch):
     asyncio.run(recording.cb_plan_set(call, WkPlanSet(idx=1), state))
     data = asyncio.run(state.get_data())
     assert data["current_sets"] == [
-        {"weight": Decimal("100.00"), "reps": 5, "seconds": None, "plan_idx": 1}
+        {
+            "weight": Decimal("100.00"),
+            "reps": 5,
+            "seconds": None,
+            "myo_reps": None,
+            "plan_idx": 1,
+        }
     ]
     assert rows(call.message.sent[-1][1])[0][1] == ("✓ 100x5", WkPlanSet(idx=1).pack())
 
@@ -470,7 +477,14 @@ def test_finish_plan_exercise_records_plan_index(monkeypatch):
         {
             "exercise_id": 1,
             "exercise_name": "Bench Press",
-            "sets": [{"weight": Decimal("80.00"), "reps": 10, "seconds": None}],
+            "sets": [
+                {
+                    "weight": Decimal("80.00"),
+                    "reps": 10,
+                    "seconds": None,
+                    "myo_reps": None,
+                }
+            ],
             "notes": None,
             "plan_index": 2,
         }
