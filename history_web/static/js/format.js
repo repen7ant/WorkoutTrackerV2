@@ -22,7 +22,10 @@ export function formatDuration(minutes) {
 
 export function formatSet(set) {
   const weight = set.weight === null ? "BW" : `${set.weight}kg`;
-  if (set.seconds === null) return `${weight} x ${set.reps}`;
+  if (set.seconds === null) {
+    const myo = set.myo_reps ? `~${set.myo_reps}` : "";
+    return `${weight} x ${set.reps}${myo}`;
+  }
   const seconds = String(set.seconds % 60).padStart(2, "0");
   return `${weight} x ${Math.floor(set.seconds / 60)}:${seconds}`;
 }

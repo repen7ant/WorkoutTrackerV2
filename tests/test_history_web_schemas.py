@@ -24,7 +24,10 @@ def test_workout_to_json():
         notes="week 3",
         exercises=[
             LoggedExercise(
-                7, "Bench Press", [SetEntry(Decimal("62.50"), 5)], notes="no bench"
+                7,
+                "Bench Press",
+                [SetEntry(Decimal("62.50"), 5, None, 2)],
+                notes="no bench",
             ),
             LoggedExercise(None, "Old custom", [SetEntry(None, seconds=60)]),
         ],
@@ -41,13 +44,15 @@ def test_workout_to_json():
                 "exercise_id": 7,
                 "name": "Bench Press",
                 "notes": "no bench",
-                "sets": [{"weight": 62.5, "reps": 5, "seconds": None}],
+                "sets": [{"weight": 62.5, "reps": 5, "seconds": None, "myo_reps": 2}],
             },
             {
                 "exercise_id": None,
                 "name": "Old custom",
                 "notes": None,
-                "sets": [{"weight": None, "reps": None, "seconds": 60}],
+                "sets": [
+                    {"weight": None, "reps": None, "seconds": 60, "myo_reps": None}
+                ],
             },
         ],
     }
@@ -77,27 +82,36 @@ def test_record_from_json_builds_record():
             {
                 "exercise_id": 7,
                 "notes": " no bench ",
-                "sets": [{"weight": Decimal("62.5"), "reps": 5, "seconds": None}],
+                "sets": [
+                    {
+                        "weight": Decimal("62.5"),
+                        "reps": 5,
+                        "seconds": None,
+                        "myo_reps": 2,
+                    }
+                ],
             },
             {
                 "exercise_id": None,
                 "name": "Old custom",
                 "notes": None,
-                "sets": [{"weight": None, "reps": None, "seconds": 60}],
+                "sets": [
+                    {"weight": None, "reps": None, "seconds": 60, "myo_reps": None}
+                ],
             },
         ],
     }
     r = record_from_json(1, body)
     assert (r.user_id, r.date, r.notes) == (1, date(2026, 10, 30), "week 3")
     assert r.exercises[0] == ExerciseEntry(
-        7, (SetEntry(Decimal("62.50"), 5, None),), notes="no bench"
+        7, (SetEntry(Decimal("62.50"), 5, None, 2),), notes="no bench"
     )
     assert r.exercises[1].notes is None
     assert (r.exercises[1].exercise_id, r.exercises[1].name) == (None, "Old custom")
     assert (r.start_time, r.end_time) == (None, None)
 
 
-GOOD_SET = {"weight": None, "reps": 5, "seconds": None}
+GOOD_SET = {"weight": None, "reps": 5, "seconds": None, "myo_reps": None}
 
 
 def body_with(exercise):
@@ -156,6 +170,18 @@ TIME_REJECTS = [
         {"date": "2026-10-30", "exercises": [{"exercise_id": 7, "sets": [GOOD_SET]}]},
         body_with({"exercise_id": 7, "sets": [GOOD_SET], "notes": 5}),
         body_with({"exercise_id": 7, "sets": [GOOD_SET], "notes": "x" * 201}),
+        # старая страница из кэша: нет myo_reps у подхода
+        body_with(
+            {"exercise_id": 7, "sets": [{"weight": None, "reps": 5, "seconds": None}]}
+        ),
+        body_with({"exercise_id": 7, "sets": [{**GOOD_SET, "myo_reps": "2"}]}),
+        body_with({"exercise_id": 7, "sets": [{**GOOD_SET, "myo_reps": 0}]}),
+        body_with(
+            {
+                "exercise_id": 7,
+                "sets": [{**GOOD_SET, "reps": None, "seconds": 60, "myo_reps": 2}],
+            }
+        ),
         *TIME_REJECTS,
     ],
 )

@@ -9,9 +9,12 @@ function draftSet(set) {
   const weight = set.weight === null ? "" : String(set.weight);
   if (set.seconds !== null) {
     const seconds = String(set.seconds % 60).padStart(2, "0");
-    return { weight, amount: `${Math.floor(set.seconds / 60)}:${seconds}`, unit: "sec" };
+    return { weight, amount: `${Math.floor(set.seconds / 60)}:${seconds}`, myo: "", unit: "sec" };
   }
-  return { weight, amount: String(set.reps), unit: "reps" };
+  if (set.myo_reps) {
+    return { weight, amount: String(set.reps), myo: String(set.myo_reps), unit: "myo" };
+  }
+  return { weight, amount: String(set.reps), myo: "", unit: "reps" };
 }
 
 export function showEdit(workout) {
@@ -34,15 +37,24 @@ export function showEdit(workout) {
   }
 
   function setRow(ex, set) {
-    const unit = el("select", { onchange: (e) => { set.unit = e.target.value; } },
+    // перерисовка: у myo появляется поле добора, у других единиц пропадает
+    const unit = el("select", { onchange: (e) => { set.unit = e.target.value; render(); } },
       el("option", { value: "reps", textContent: "reps" }),
+      el("option", { value: "myo", textContent: "myo" }),
       el("option", { value: "sec", textContent: "sec" }),
     );
     unit.value = set.unit;
+    const myo = set.unit === "myo"
+      ? [
+        el("span", { textContent: "+" }),
+        input({ className: "myo", value: set.myo, inputMode: "numeric" }, (v) => { set.myo = v; }),
+      ]
+      : [];
     return el("div", { className: "set" },
       input({ value: set.weight, placeholder: "BW", inputMode: "decimal" }, (v) => { set.weight = v; }),
       el("span", { textContent: "x" }),
-      input({ value: set.amount, inputMode: set.unit === "reps" ? "numeric" : "text" }, (v) => { set.amount = v; }),
+      input({ value: set.amount, inputMode: set.unit === "sec" ? "text" : "numeric" }, (v) => { set.amount = v; }),
+      ...myo,
       unit,
       el("button", {
         className: "icon",
@@ -85,7 +97,7 @@ export function showEdit(workout) {
         textContent: "+ Set",
         onclick: () => {
           const last = ex.sets[ex.sets.length - 1];
-          ex.sets.push(last ? { ...last } : { weight: "", amount: "", unit: "reps" });
+          ex.sets.push(last ? { ...last } : { weight: "", amount: "", myo: "", unit: "reps" });
           render();
         },
       }),
@@ -105,7 +117,7 @@ export function showEdit(workout) {
             exercise_id: ex.id,
             name: ex.name,
             notes: "",
-            sets: [{ weight: "", amount: "", unit: "reps" }],
+            sets: [{ weight: "", amount: "", myo: "", unit: "reps" }],
           });
           render();
         },
@@ -133,11 +145,13 @@ export function showEdit(workout) {
         name: ex.name,
         notes: ex.notes,
         sets: ex.sets.map((set) => {
-          const amount = parseAmount(set.amount, set.unit);
+          const timed = set.unit === "sec";
+          const amount = parseAmount(set.amount, timed ? "sec" : "reps");
           return {
             weight: parseWeight(set.weight),
-            reps: set.unit === "reps" ? amount : null,
-            seconds: set.unit === "sec" ? amount : null,
+            reps: timed ? null : amount,
+            seconds: timed ? amount : null,
+            myo_reps: set.unit === "myo" ? parseAmount(set.myo, "myo") : null,
           };
         }),
       })),

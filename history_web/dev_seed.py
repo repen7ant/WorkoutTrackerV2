@@ -40,6 +40,12 @@ def build_workout(user_id: int, day: date, i: int, ids: dict[str, int]):
     squat = Decimal("80") + Decimal("2.5") * (i // 2)
     pull_ups = 6 + i // 6
     plank = 30 + 5 * (i // 3)
+    pull_up_sets = [
+        SetEntry.create(None, r) for r in (pull_ups, pull_ups, pull_ups - 1)
+    ]
+    # каждая третья — последний подход с добором после паузы
+    if i % 3 == 2:
+        pull_up_sets[-1] = SetEntry.create(None, pull_ups - 3, myo_reps=2)
     exercises = [
         ExerciseEntry.create(
             ids["Bench Press"],
@@ -49,10 +55,7 @@ def build_workout(user_id: int, day: date, i: int, ids: dict[str, int]):
         ExerciseEntry.create(
             ids["Squat"], [SetEntry.create(squat, 5) for _ in range(3)]
         ),
-        ExerciseEntry.create(
-            ids["Pull-Up"],
-            [SetEntry.create(None, r) for r in (pull_ups, pull_ups, pull_ups - 1)],
-        ),
+        ExerciseEntry.create(ids["Pull-Up"], pull_up_sets),
         ExerciseEntry.create(
             ids["Plank"], [SetEntry.create(None, seconds=plank) for _ in range(2)]
         ),

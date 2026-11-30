@@ -78,6 +78,11 @@ section.section .exercise-head h3 {
   min-width: 0;
 }
 
+/* поле добора уже: с ним строка myo-подхода должна влезть на телефон */
+.set input.myo {
+  width: 3em;
+}
+
 .set select {
   width: auto;
 }

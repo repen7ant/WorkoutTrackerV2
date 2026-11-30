@@ -27,7 +27,12 @@ def _time_to_json(value: time | None) -> str | None:
 
 
 def set_to_json(s: SetEntry) -> dict[str, Any]:
-    return {"weight": _number(s.weight), "reps": s.reps, "seconds": s.seconds}
+    return {
+        "weight": _number(s.weight),
+        "reps": s.reps,
+        "seconds": s.seconds,
+        "myo_reps": s.myo_reps,
+    }
 
 
 def workout_summary_to_json(w: LoggedWorkout) -> dict[str, Any]:
@@ -98,10 +103,14 @@ def _weight(value: Any) -> Decimal | None:
 def _set_from_json(data: Any) -> SetEntry:
     if not isinstance(data, dict):
         raise InvalidWorkout("set must be an object")
+    # как с заметками: старая страница без этого поля молча стёрла бы добор
+    if "myo_reps" not in data:
+        raise InvalidWorkout("set myo reps are missing, reopen the app")
     return SetEntry.create(
         _weight(data.get("weight")),
         _optional_int(data.get("reps"), "reps"),
         _optional_int(data.get("seconds"), "seconds"),
+        _optional_int(data["myo_reps"], "myo_reps"),
     )
 
 
